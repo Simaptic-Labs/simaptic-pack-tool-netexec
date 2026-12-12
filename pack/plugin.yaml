@@ -9,6 +9,7 @@ authors:
     name: BC Security
 tool_environment:
   requirements:
-    - netexec==1.1.0
+    # NetExec is not on PyPI; pin the git source to an immutable commit (v1.5.1).
+    - netexec @ git+https://github.com/Pennyw0rth/NetExec@c7dc286ba65daf10402cdc470e531b84e6d3d911
   entrypoints:
     - nxc

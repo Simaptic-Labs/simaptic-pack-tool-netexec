@@ -20,8 +20,11 @@ def test_manifest_declares_a_pinned_tool_environment():
     env = config.tool_environment
     assert env is not None
     assert env.entrypoints == ["nxc"]
-    assert all("==" in req for req in env.requirements)
-    assert any(req.startswith("netexec==") for req in env.requirements)
+    # NetExec is not on PyPI: pinned to an immutable git commit SHA.
+    assert len(env.requirements) == 1
+    (req,) = env.requirements
+    assert req.startswith("netexec @ git+")
+    assert req.rsplit("@", 1)[1] == "c7dc286ba65daf10402cdc470e531b84e6d3d911"
 
 
 def test_empire_fixtures_reachable(main):
