@@ -1,7 +1,7 @@
 name: tool-netexec
 main: plugin.py
 plugin_api: 1
-version: 1.0.0
+version: 1.0.1
 description: Run NetExec on the server through an agent's SOCKS proxy; ingest creds.
 authors:
   - handle: '@BCSecurity'
@@ -9,7 +9,21 @@ authors:
     name: BC Security
 tool_environment:
   requirements:
-    # NetExec is not on PyPI; pin the git source to an immutable commit (v1.5.1).
-    - netexec @ git+https://github.com/Pennyw0rth/NetExec@c7dc286ba65daf10402cdc470e531b84e6d3d911
+    # NetExec is not on PyPI; pin the git source to an immutable commit.
+    #
+    # Bumped off v1.5.1 (c7dc286): at that tag NetExec depends on
+    # `certipy-ad @ git+https://github.com/Pennyw0rth/Certipy` (an *unpinned*
+    # URL), but that repo has since renamed its package to `certipy-nxc`, so
+    # the URL now builds metadata named `certipy-nxc`. pip rejects the name
+    # mismatch and provisioning dies with "No matching distribution found for
+    # certipy-ad" — v1.5.1 is no longer installable from source by any pinning
+    # we can express here. This commit (post-rename main) instead depends on
+    # `certipy-nxc` from PyPI and drops oscrypto; its remaining git-URL deps
+    # (impacket, pynfsclient) are *unpinned* in NetExec's own pyproject and pip
+    # honours those transitive direct URLs itself. We do NOT list them here:
+    # a top-level *pinned* URL (`...@<sha>`) conflicts with NetExec's *bare*
+    # URL for the same package (ResolutionImpossible), even when both resolve
+    # to the same commit. So NetExec stays the sole requirement.
+    - netexec @ git+https://github.com/Pennyw0rth/NetExec@4e9ca08e89ac6b46fd7a08a055ace61283fca91f
   entrypoints:
     - nxc
