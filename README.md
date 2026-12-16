@@ -1,4 +1,4 @@
-# empire-pack-tool-netexec
+# simaptic-pack-tool-netexec
 
 An Empire tool plugin that runs **NetExec (`nxc`) on the Empire server**,
 forcing its traffic through a chosen agent's inline SOCKS v2 proxy, and
