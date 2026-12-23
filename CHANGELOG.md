@@ -2,6 +2,19 @@
 
 All notable changes to this pack are documented here.
 
+## [1.1.0]
+
+- Compatibility with Simaptic CE's beacon-based plugin API. The core renamed
+  its agent concept to "beacon": `ToolRunnerService.run` / `BasePlugin.run_tool`
+  now take `beacon=` (not `agent=`), the beacon lookup service moved to
+  `main_menu.beaconsv2`, and `agent_supports_socks` became
+  `beacon_supports_socks`. `execute` is ported to all of these; on an older
+  core the plugin still refuses to load with a clear message.
+- **Breaking:** the execution option `Agent` is renamed to `Beacon` (the beacon
+  whose SOCKS proxy the run routes through). Update any saved option state.
+- Rename framework references throughout (code, tests, README) from Empire to
+  Simaptic CE.
+
 ## [1.0.1]
 
 - Fix tool-environment provisioning, which failed with "No matching

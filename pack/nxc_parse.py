@@ -1,5 +1,5 @@
 """Pure helpers for the NetExec tool plugin: building the nxc argv and parsing
-credentials out of nxc output. No Empire imports beyond the credential DTO, so
+credentials out of nxc output. No Simaptic imports beyond the credential DTO, so
 the logic can be unit-tested directly.
 
 NetExec prefixes every line with its protocol table columns:
