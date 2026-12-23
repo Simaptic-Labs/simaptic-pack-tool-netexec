@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from empire.server.core.plugin_validation import validate_plugin_dir
+from simaptic.server.core.plugin_validation import validate_plugin_dir
 
 PACK_DIR = Path(__file__).resolve().parent.parent / "pack"
 REPO = PACK_DIR.parent
@@ -33,7 +33,7 @@ def test_manifest_declares_a_pinned_tool_environment():
     assert req.rsplit("@", 1)[1] == "4e9ca08e89ac6b46fd7a08a055ace61283fca91f"
 
 
-def test_empire_fixtures_reachable(main):
+def test_simaptic_fixtures_reachable(main):
     assert main.listenersv2.get_active_listener_by_name("new-listener-1")
 
 

@@ -1,8 +1,8 @@
 name: tool-netexec
 main: plugin.py
 plugin_api: 1
-version: 1.0.1
-description: Run NetExec on the server through an agent's SOCKS proxy; ingest creds.
+version: 1.1.0
+description: Run NetExec on the server through a beacon's SOCKS proxy; ingest creds.
 authors:
   - handle: '@BCSecurity'
     link: https://bc-security.org

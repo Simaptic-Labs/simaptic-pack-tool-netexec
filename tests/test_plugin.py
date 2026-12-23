@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 
 import pytest
-from empire.server.core.exceptions import PluginValidationException
+from simaptic.server.core.exceptions import PluginValidationException
 from tool_netexec_pack import plugin as plugin_mod
 from tool_netexec_pack.plugin import (
     CREDENTIAL_PARSER,
@@ -13,16 +13,16 @@ from tool_netexec_pack.plugin import (
 
 @pytest.fixture(autouse=True)
 def _socks_ok(monkeypatch):
-    monkeypatch.setattr(plugin_mod, "agent_supports_socks", lambda mm, lang: True)
+    monkeypatch.setattr(plugin_mod, "beacon_supports_socks", lambda mm, lang: True)
 
 
-def _bare_plugin(agent=None):
+def _bare_plugin(beacon=None):
     p = object.__new__(Plugin)
     found = (
-        agent if agent is not None else SimpleNamespace(name="dc", language="python")
+        beacon if beacon is not None else SimpleNamespace(name="dc", language="python")
     )
     p.main_menu = SimpleNamespace(
-        agentsv2=SimpleNamespace(
+        beaconsv2=SimpleNamespace(
             get_by_id=lambda db, v: found if v == "SESSION1" else None,
             get_by_name=lambda db, v: found if v == "dc" else None,
         )
@@ -35,7 +35,7 @@ def _bare_plugin(agent=None):
 
 def _opts(**over):
     base = {
-        "Agent": "dc",
+        "Beacon": "dc",
         "Protocol": "smb",
         "Target": "10.0.0.5",
         "Username": "admin",
@@ -59,16 +59,19 @@ def test_execute_runs_the_isolated_binary_with_credential_ingest():
     assert kw["argv"][:2] == ["smb", "10.0.0.5"]
     assert kw["detect_credentials"] is True
     assert kw["credential_parser"] == CREDENTIAL_PARSER
+    # Pin the keyword the core requires (regression to agent= would TypeError
+    # against the real run_tool) and that the resolved beacon flows through.
+    assert kw["beacon"].name == "dc"
 
 
-def test_execute_rejects_unknown_agent():
+def test_execute_rejects_unknown_beacon():
     p = _bare_plugin()
-    with pytest.raises(PluginValidationException, match="no agent"):
-        p.execute(_opts(Agent="ghost"), db=None, user=None)
+    with pytest.raises(PluginValidationException, match="no beacon"):
+        p.execute(_opts(Beacon="ghost"), db=None, user=None)
 
 
-def test_execute_rejects_agent_without_socks(monkeypatch):
-    monkeypatch.setattr(plugin_mod, "agent_supports_socks", lambda mm, lang: False)
+def test_execute_rejects_beacon_without_socks(monkeypatch):
+    monkeypatch.setattr(plugin_mod, "beacon_supports_socks", lambda mm, lang: False)
     p = _bare_plugin()
     with pytest.raises(PluginValidationException, match="SOCKS"):
         p.execute(_opts(), db=None, user=None)
@@ -88,7 +91,7 @@ def test_on_load_registers_the_named_credential_parser():
     p.register_credential_parser = lambda name, fn: registered.update(name=name, fn=fn)
     p.run_tool = object()
     p.tool_executable = object()
-    p.main_menu = SimpleNamespace(toolrunnerv2=object(), agentsv2=object())
+    p.main_menu = SimpleNamespace(toolrunnerv2=object(), beaconsv2=object())
     Plugin.on_load(p, db=None)
     assert registered["name"] == CREDENTIAL_PARSER
     assert registered["fn"] is parse_credentials
@@ -96,8 +99,8 @@ def test_on_load_registers_the_named_credential_parser():
 
 def test_on_load_rejects_old_core():
     p = object.__new__(Plugin)
-    p.main_menu = SimpleNamespace(agentsv2=object())
-    with pytest.raises(RuntimeError, match="requires Empire"):
+    p.main_menu = SimpleNamespace(beaconsv2=object())
+    with pytest.raises(RuntimeError, match="requires Simaptic"):
         Plugin.on_load(p, db=None)
 
 
@@ -120,7 +123,7 @@ def test_on_start_bails_when_execution_disabled():
 
 
 def test_feature_gate_lists_the_missing_runner_bits():
-    stale = SimpleNamespace(main_menu=SimpleNamespace(agentsv2=object()))
+    stale = SimpleNamespace(main_menu=SimpleNamespace(beaconsv2=object()))
     missing = missing_core_features(stale)
     assert "run_tool" in missing
     assert "tool_executable" in missing

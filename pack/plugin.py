@@ -6,15 +6,15 @@ from simaptic.server.core.plugins import BasePlugin
 
 from .nxc_parse import NxcOptionError, build_nxc_argv, extract_credentials
 
-REQUIRED_EMPIRE = "8.0.0"
+REQUIRED_SIMAPTIC = "8.0.0"
 
 # The credential parser this plugin registers and names on its runs. Namespaced
 # by the plugin so it never collides with another parser called "netexec".
 CREDENTIAL_PARSER = "tool-netexec"
 
 # Core features this plugin needs, as dotted attribute paths on the plugin.
-# Checked by name so an older Empire (no server tool runner / isolated envs)
-# fails to load with one clear message instead of an AttributeError later.
+# Checked by name so an older Simaptic CE (no server tool runner / isolated
+# envs) fails to load with one clear message instead of an AttributeError later.
 _REQUIRED_FEATURES = (
     "run_tool",
     "tool_executable",
@@ -55,14 +55,14 @@ class Plugin(BasePlugin):
     def on_load(self, db):
         if missing := missing_core_features(self):
             raise RuntimeError(
-                f"tool-netexec requires Empire {REQUIRED_EMPIRE} or later "
+                f"tool-netexec requires Simaptic CE {REQUIRED_SIMAPTIC} or later "
                 f"(server tool runner + isolated tool environments); this "
-                f"Empire is missing: {', '.join(missing)}"
+                f"Simaptic CE is missing: {', '.join(missing)}"
             )
         self.register_credential_parser(CREDENTIAL_PARSER, parse_credentials)
         self.execution_options = {
-            "Agent": {
-                "Description": "Agent whose SOCKS proxy the run is routed "
+            "Beacon": {
+                "Description": "Beacon whose SOCKS proxy the run is routed "
                 "through (name or session ID).",
                 "Required": True,
                 "Value": "",
@@ -86,7 +86,7 @@ class Plugin(BasePlugin):
             },
             "Target": {
                 "Description": "Target host/CIDR/range. Use IPs unless the "
-                "agent does DNS over SOCKS.",
+                "beacon does DNS over SOCKS.",
                 "Required": True,
                 "Value": "",
             },
@@ -128,7 +128,7 @@ class Plugin(BasePlugin):
                 "the NetExec tool environment is not provisioned; reload the "
                 "plugin to retry provisioning"
             )
-        agent = self._resolve_agent(db, (command.get("Agent") or "").strip())
+        beacon = self._resolve_beacon(db, (command.get("Beacon") or "").strip())
         try:
             argv = build_nxc_argv(
                 command.get("Protocol") or "",
@@ -142,7 +142,7 @@ class Plugin(BasePlugin):
 
         task = self.run_tool(
             db,
-            agent=agent,
+            beacon=beacon,
             argv=argv,
             executable=self.nxc,
             user=user,
@@ -150,18 +150,18 @@ class Plugin(BasePlugin):
             detect_credentials=True,
             credential_parser=CREDENTIAL_PARSER,
         )
-        return f"netexec started as task {task.id} on agent {agent.name}"
+        return f"netexec started as task {task.id} on beacon {beacon.name}"
 
-    def _resolve_agent(self, db, value: str):
+    def _resolve_beacon(self, db, value: str):
         if not value:
-            raise PluginValidationException("an Agent is required")
-        agents = self.main_menu.beaconsv2
-        agent = agents.get_by_id(db, value) or agents.get_by_name(db, value)
-        if agent is None:
-            raise PluginValidationException(f"no agent {value!r}")
-        if not beacon_supports_socks(self.main_menu, agent.language):
+            raise PluginValidationException("a Beacon is required")
+        beacons = self.main_menu.beaconsv2
+        beacon = beacons.get_by_id(db, value) or beacons.get_by_name(db, value)
+        if beacon is None:
+            raise PluginValidationException(f"no beacon {value!r}")
+        if not beacon_supports_socks(self.main_menu, beacon.language):
             raise PluginValidationException(
-                f"agent {value!r} (language {agent.language!r}) has no inline "
+                f"beacon {value!r} (language {beacon.language!r}) has no inline "
                 f"SOCKS proxy to route the run through"
             )
-        return agent
+        return beacon
