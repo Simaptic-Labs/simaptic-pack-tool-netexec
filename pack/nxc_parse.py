@@ -15,7 +15,7 @@ import logging
 import re
 import shlex
 
-from empire.server.api.v2.credential.credential_dto import CredentialPostRequest
+from simaptic.server.api.v2.credential.credential_dto import CredentialPostRequest
 
 log = logging.getLogger(__name__)
 
