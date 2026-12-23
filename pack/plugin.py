@@ -1,6 +1,6 @@
 from typing import override
 
-from simaptic.server.core.agent_types import agent_supports_socks
+from simaptic.server.core.beacon_types import beacon_supports_socks
 from simaptic.server.core.exceptions import PluginValidationException
 from simaptic.server.core.plugins import BasePlugin
 
@@ -20,7 +20,7 @@ _REQUIRED_FEATURES = (
     "tool_executable",
     "register_credential_parser",
     "main_menu.toolrunnerv2",
-    "main_menu.agentsv2",
+    "main_menu.beaconsv2",
 )
 
 
@@ -155,11 +155,11 @@ class Plugin(BasePlugin):
     def _resolve_agent(self, db, value: str):
         if not value:
             raise PluginValidationException("an Agent is required")
-        agents = self.main_menu.agentsv2
+        agents = self.main_menu.beaconsv2
         agent = agents.get_by_id(db, value) or agents.get_by_name(db, value)
         if agent is None:
             raise PluginValidationException(f"no agent {value!r}")
-        if not agent_supports_socks(self.main_menu, agent.language):
+        if not beacon_supports_socks(self.main_menu, agent.language):
             raise PluginValidationException(
                 f"agent {value!r} (language {agent.language!r}) has no inline "
                 f"SOCKS proxy to route the run through"
