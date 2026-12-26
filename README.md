@@ -55,10 +55,10 @@ store, each tied to the target host from NetExec's line prefix.
 ## Development
 
 ```bash
-EMPIRE=/path/to/simaptic-ce scripts/test.sh --runslow
+SIMAPTIC_CE=/path/to/simaptic-ce scripts/test.sh --runslow
 ```
 
-`EMPIRE` points at a simaptic-ce core checkout (branch `main`); the pack's tests
+`SIMAPTIC_CE` points at a simaptic-ce core checkout (branch `main`); the pack's tests
 import it and reuse its fixtures. Verified against Simaptic CE core providing the
 server tool runner and isolated tool environments (`toolrunnerv2`,
 `BasePlugin.run_tool`, `BasePlugin.tool_executable`).
