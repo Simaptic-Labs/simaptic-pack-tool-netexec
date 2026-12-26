@@ -6,7 +6,7 @@ from simaptic.server.core.plugins import BasePlugin
 
 from .nxc_parse import NxcOptionError, build_nxc_argv, extract_credentials
 
-REQUIRED_SIMAPTIC = "8.0.0"
+REQUIRED_SIMAPTIC = "1.0.0"
 
 # The credential parser this plugin registers and names on its runs. Namespaced
 # by the plugin so it never collides with another parser called "netexec".

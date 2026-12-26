@@ -4,7 +4,7 @@ A Simaptic CE tool plugin that runs **NetExec (`nxc`) on the Simaptic server**,
 forcing its traffic through a chosen beacon's inline SOCKS v2 proxy, and
 auto-ingests the credentials it finds into Simaptic's credential store.
 
-Requires **Simaptic CE 8.0.0 or later** (the server tool runner and isolated
+Requires **Simaptic CE 1.0.0 or later** (the server tool runner and isolated
 tool environments). On an older core the plugin refuses to load with a clear
 message.
 
